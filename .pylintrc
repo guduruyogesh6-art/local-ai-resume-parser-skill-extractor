@@ -1,0 +1,14 @@
+[MASTER]
+ignore=venv,.venv,__pycache__,database,models,output,reports,uploads
+
+[MESSAGES CONTROL]
+disable=
+    missing-module-docstring,
+    missing-function-docstring,
+    broad-exception-caught,
+    duplicate-code,
+    import-error
+
+[FORMAT]
+max-line-length=100
+

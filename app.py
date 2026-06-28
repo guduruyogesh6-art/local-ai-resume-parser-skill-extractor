@@ -1,12 +1,11 @@
-import streamlit as st
 import json
 
-from modules.scorer import calculate_ats_score
-from modules.matcher import calculate_match
-from text_extractor import extract_text
-from resume_parser import parse_resume
-from llm import parse_resume
+import streamlit as st
 
+from modules.matcher import calculate_match
+from modules.scorer import calculate_ats_score
+from resume_parser import parse_resume
+from text_extractor import extract_text
 
 st.set_page_config(
     page_title="TalentLens AI",
@@ -173,8 +172,9 @@ if uploaded_file and job_description:
         with col1:
             st.subheader("Technical Skills")
 
-            if skills.get("technical"):
-                for skill in skills.get("technical"):
+            technical_skills = skills.get("technical") or []
+            if technical_skills:
+                for skill in technical_skills:
                     st.success(skill)
             else:
                 st.info("No technical skills found")
@@ -183,8 +183,9 @@ if uploaded_file and job_description:
         with col2:
             st.subheader("Soft Skills")
 
-            if skills.get("soft"):
-                for skill in skills.get("soft"):
+            soft_skills = skills.get("soft") or []
+            if soft_skills:
+                for skill in soft_skills:
                     st.info(skill)
             else:
                 st.info("No soft skills found")

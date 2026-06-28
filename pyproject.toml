@@ -1,0 +1,178 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "talentlens-ai"
+version = "0.1.0"
+description = "Offline AI resume parser, skill extractor, ATS scorer, and job match analyzer."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "AGPL-3.0-only" }
+authors = [{ name = "TalentLens AI Contributors" }]
+keywords = ["resume-parser", "ats", "streamlit", "offline-ai", "ollama", "skill-extraction"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: GNU Affero General Public License v3",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Office/Business",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence"
+]
+dependencies = [
+  "fastapi",
+  "llama-cpp-python",
+  "ollama",
+  "pymupdf",
+  "python-docx",
+  "python-multipart",
+  "scikit-learn",
+  "streamlit",
+  "uvicorn"
+]
+
+[project.optional-dependencies]
+dev = [
+  "bandit[toml]",
+  "black",
+  "detect-secrets",
+  "flake8",
+  "isort",
+  "mypy",
+  "pip-audit",
+  "pre-commit",
+  "pylint",
+  "pyupgrade",
+  "pytest",
+  "pytest-cov",
+  "ruff",
+  "safety",
+  "semgrep",
+  "vulture"
+]
+
+[project.urls]
+Homepage = "https://gitlab.com/your-group/talentlens-ai"
+Repository = "https://gitlab.com/your-group/talentlens-ai"
+Issues = "https://gitlab.com/your-group/talentlens-ai/-/issues"
+
+[tool.setuptools]
+py-modules = ["api", "app", "database", "llm", "parser", "resume_parser", "text_extractor"]
+packages = ["modules"]
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+exclude = '''
+/(
+    \.git
+  | \.mypy_cache
+  | \.ruff_cache
+  | \.venv
+  | venv
+  | __pycache__
+  | database
+  | models
+  | output
+  | reports
+  | uploads
+)/
+'''
+
+[tool.isort]
+profile = "black"
+line_length = 100
+skip = ["venv", ".venv", "__pycache__", "database", "models", "output", "reports", "uploads"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = [
+  ".git",
+  ".mypy_cache",
+  ".ruff_cache",
+  ".venv",
+  "venv",
+  "__pycache__",
+  "database",
+  "models",
+  "output",
+  "reports",
+  "uploads"
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"api.py" = ["B008"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+no_site_packages = true
+check_untyped_defs = false
+warn_unused_ignores = true
+warn_redundant_casts = true
+exclude = [
+  "venv/",
+  ".venv/",
+  "__pycache__/",
+  "database/",
+  "models/",
+  "output/",
+  "reports/",
+  "uploads/"
+]
+
+[tool.bandit]
+exclude_dirs = ["tests", "venv", ".venv", "__pycache__", "database", "models", "output", "reports", "uploads"]
+skips = ["B101"]
+
+[tool.vulture]
+exclude = ["venv/", ".venv/", "__pycache__/", "database/", "models/", "output/", "reports/", "uploads/"]
+ignore_decorators = ["@app.*"]
+min_confidence = 80
+
+[tool.pylint.main]
+ignore = ["venv", ".venv", "__pycache__", "database", "models", "output", "reports", "uploads"]
+
+[tool.pylint.messages_control]
+disable = [
+  "missing-module-docstring",
+  "missing-function-docstring",
+  "broad-exception-caught",
+  "duplicate-code",
+  "import-error"
+]
+
+[tool.pylint.format]
+max-line-length = 100
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = "--strict-markers --strict-config --cov=. --cov-report=term-missing"
+testpaths = ["tests"]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["."]
+omit = [
+  "tests/*",
+  "venv/*",
+  ".venv/*",
+  "__pycache__/*",
+  "database/*",
+  "models/*",
+  "output/*",
+  "reports/*",
+  "uploads/*"
+]
+
+[tool.coverage.report]
+fail_under = 5
+show_missing = true

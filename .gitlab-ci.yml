@@ -1,0 +1,122 @@
+stages:
+  - validate
+  - quality
+  - security
+  - test
+
+default:
+  image: python:3.12-slim
+  tags:
+    - local
+  before_script:
+    - python --version
+    - python -m pip install --upgrade pip
+    - python -m pip install -r requirements.txt -r requirements-dev.txt
+
+cache:
+  key: "$CI_PROJECT_NAME-$CI_COMMIT_REF_SLUG"
+  paths:
+    - .cache/pip
+    - .mypy_cache/
+    - .ruff_cache/
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+semantic_commit:
+  stage: validate
+  script:
+    - python scripts/check_commit_message.py "$CI_COMMIT_TITLE"
+
+metadata:
+  stage: validate
+  script:
+    - python -m pip check
+    - python -m pip install build
+    - python -m build --sdist --wheel
+
+compliance_files:
+  stage: validate
+  script:
+    - python scripts/check_compliance_files.py
+
+pre_commit:
+  stage: quality
+  script:
+    - pre-commit run --all-files --show-diff-on-failure
+
+format:
+  stage: quality
+  script:
+    - black --check .
+    - isort --check-only .
+
+lint:
+  stage: quality
+  script:
+    - ruff check .
+    - flake8 .
+    - pylint api.py app.py database.py llm.py parser.py resume_parser.py text_extractor.py modules
+    - vulture .
+    - pyupgrade --py311-plus api.py app.py database.py llm.py parser.py resume_parser.py text_extractor.py modules/*.py tests/*.py
+
+type_check:
+  stage: quality
+  script:
+    - mypy .
+
+tests:
+  stage: test
+  script:
+    - pytest
+
+bandit:
+  stage: security
+  script:
+    - bandit -c pyproject.toml -r .
+    - semgrep --config .semgrep.yml .
+
+dependency_audit:
+  stage: security
+  script:
+    - pip-audit -r requirements.txt
+    - safety check -r requirements.txt
+
+secret_scan:
+  stage: security
+  script:
+    - detect-secrets scan --baseline .secrets.baseline
+    - |
+      python - <<'PY'
+      import os
+      import shutil
+      import subprocess
+      import sys
+
+      if shutil.which("gitleaks"):
+          subprocess.check_call([
+              "gitleaks",
+              "detect",
+              "--source",
+              ".",
+              "--config",
+              ".gitleaks.toml",
+              "--no-git",
+          ])
+      else:
+          print("gitleaks binary not installed; detect-secrets baseline completed.")
+      PY
+
+changelog:
+  stage: validate
+  script:
+    - |
+      python - <<'PY'
+      import shutil
+      import subprocess
+
+      if shutil.which("git-cliff"):
+          subprocess.check_call(["git-cliff", "--config", "cliff.toml", "--unreleased", "--strip", "header"])
+      else:
+          print("git-cliff binary not installed; cliff.toml is present for local runner integration.")
+      PY
