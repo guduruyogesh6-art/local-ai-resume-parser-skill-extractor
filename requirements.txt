@@ -1,0 +1,6 @@
+streamlit
+llama-cpp-python
+pymupdf
+python-docx
+pandas
+sqlite3
