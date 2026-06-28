@@ -1,9 +1,8 @@
-from fastapi import FastAPI, UploadFile, File
+from fastapi import FastAPI, File, UploadFile
 
-from parser import extract_text
 from llm import parse_resume
 from modules.scorer import calculate_ats_score
-
+from parser import extract_text
 
 app = FastAPI(
     title="TalentLens AI",

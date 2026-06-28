@@ -1,64 +1,116 @@
-# Local AI Resume Intelligence System
+# TalentLens AI
 
-## Overview
-Local AI Resume Intelligence System is an offline-first, CPU-optimized application that extracts structured information from unstructured resumes (PDF/DOCX) using a locally running Small Language Model (SLM).
-
-The application performs all processing locally without relying on cloud APIs, ensuring privacy, low latency, and complete offline functionality.
-
-## Problem Statement
-Recruiters spend significant time manually reviewing resumes. This application automates resume parsing and converts resumes into structured JSON for efficient searching and analysis.
+TalentLens AI is an offline-first resume intelligence app. It extracts text from PDF/DOCX resumes, asks a local model to produce structured JSON, scores ATS readiness, compares the resume against a job description, and exports the result.
 
 ## Features
-- Upload PDF/DOCX resumes
-- Local text extraction
-- Local AI-based information extraction
-- JSON generation
-- SQLite storage
-- Search parsed resumes
-- Export structured data
 
-## Tech Stack
+- PDF and DOCX resume upload
+- Local text extraction with PyMuPDF and python-docx
+- Local LLM parsing through Ollama or llama.cpp-compatible models
+- ATS scoring, job-description matching, and improvement feedback
+- Streamlit UI and FastAPI API entry points
+- SQLite persistence for parsed resume data
+- JSON report export
+- Local-first quality gates for formatting, linting, typing, tests, dependency audit, secret scanning, and Conventional Commits
 
-Frontend
-- Streamlit
+## Requirements
 
-Backend
-- Python
+- Python 3.11 or newer
+- A local Ollama runtime for LLM parsing
+- A local model such as `qwen2.5:3b`
+- GitLab Runner registered on your machine with the `local` tag
 
-AI
-- llama.cpp
-- Qwen2.5 GGUF (or Phi-3 Mini)
+## Setup
 
-Database
-- SQLite
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt -r requirements-dev.txt
+pre-commit install
+pre-commit install --hook-type commit-msg
+```
 
-Libraries
-- PyMuPDF
-- python-docx
-- llama-cpp-python
+Pull the default model:
 
-## Workflow
+```powershell
+ollama pull qwen2.5:3b
+```
 
-Resume Upload
-↓
-Text Extraction
-↓
-Local LLM
-↓
-JSON Generation
-↓
-SQLite Storage
-↓
-Search & Export
+Run the Streamlit app:
 
-## Offline Compliance
+```powershell
+streamlit run app.py
+```
 
-✔ No OpenAI API
+Run the API:
 
-✔ No Anthropic API
+```powershell
+uvicorn api:app --reload
+```
 
-✔ CPU-only inference
+## Quality Gates
 
-✔ Local SQLite
+The repository defines more than ten local checks through pre-commit and GitLab CI:
 
-✔ Fully Offline
+- trailing whitespace
+- end-of-file normalization
+- YAML validation
+- TOML validation
+- JSON validation
+- merge-conflict detection
+- large-file protection
+- mixed-line-ending normalization
+- debug statement detection
+- private-key detection
+- requirements sorting
+- Black formatting
+- isort import sorting
+- Ruff linting
+- mypy type checking
+- pytest with coverage
+- Bandit static security scan
+- detect-secrets secret scan
+- pip-audit dependency scan
+- Safety dependency scan
+- Conventional Commit validation
+
+Run everything locally:
+
+```powershell
+pre-commit run --all-files
+pytest
+```
+
+## GitLab CI
+
+`.gitlab-ci.yml` is configured for a local GitLab Runner using the `local` tag. Register a runner on the same machine and give it that tag, or update the `tags` value in the CI file to match your runner.
+
+Pipeline stages:
+
+- `validate`: metadata build, dependency consistency, semantic commit title
+- `quality`: pre-commit, formatting, linting, type checking
+- `security`: Bandit, dependency audits, secret scanning
+- `test`: pytest
+
+## Conventional Commits
+
+Commit messages must use this format:
+
+```text
+type(optional-scope): short summary
+```
+
+Examples:
+
+```text
+feat(parser): support docx uploads
+fix(ci): install dev dependencies
+docs: add runner setup notes
+```
+
+Allowed types are `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, and `test`.
+
+## Privacy
+
+TalentLens AI is designed to run without cloud LLM APIs. Resume files, extracted text, model responses, SQLite data, and generated reports stay local unless you explicitly move or publish them.

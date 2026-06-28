@@ -1,7 +1,8 @@
+import os
+import re
+
 import fitz  # PyMuPDF
 from docx import Document
-import re
-import os
 
 
 def extract_pdf(file):

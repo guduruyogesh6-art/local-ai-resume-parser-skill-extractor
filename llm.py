@@ -1,6 +1,7 @@
 import json
-import ollama
 import re
+
+import ollama
 
 MODEL = "qwen2.5:3b"
 

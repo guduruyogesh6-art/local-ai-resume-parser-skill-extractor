@@ -1,0 +1,79 @@
+stages:
+  - validate
+  - quality
+  - security
+  - test
+
+default:
+  image: python:3.12-slim
+  tags:
+    - local
+  before_script:
+    - python --version
+    - python -m pip install --upgrade pip
+    - python -m pip install -r requirements.txt -r requirements-dev.txt
+
+cache:
+  key: "$CI_PROJECT_NAME-$CI_COMMIT_REF_SLUG"
+  paths:
+    - .cache/pip
+    - .mypy_cache/
+    - .ruff_cache/
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+semantic_commit:
+  stage: validate
+  script:
+    - python scripts/check_commit_message.py "$CI_COMMIT_TITLE"
+
+metadata:
+  stage: validate
+  script:
+    - python -m pip check
+    - python -m pip install build
+    - python -m build --sdist --wheel
+
+pre_commit:
+  stage: quality
+  script:
+    - pre-commit run --all-files --show-diff-on-failure
+
+format:
+  stage: quality
+  script:
+    - black --check .
+    - isort --check-only .
+
+lint:
+  stage: quality
+  script:
+    - ruff check .
+
+type_check:
+  stage: quality
+  script:
+    - mypy .
+
+tests:
+  stage: test
+  script:
+    - pytest
+
+bandit:
+  stage: security
+  script:
+    - bandit -c pyproject.toml -r .
+
+dependency_audit:
+  stage: security
+  script:
+    - pip-audit -r requirements.txt
+    - safety check -r requirements.txt
+
+secret_scan:
+  stage: security
+  script:
+    - detect-secrets scan --baseline .secrets.baseline
+
