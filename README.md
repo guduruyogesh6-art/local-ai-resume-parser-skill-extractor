@@ -12,6 +12,7 @@ TalentLens AI is an offline-first resume intelligence app. It extracts text from
 - SQLite persistence for parsed resume data
 - JSON report export
 - Local-first quality gates for formatting, linting, typing, tests, dependency audit, secret scanning, and Conventional Commits
+- AGPLv3 licensing and repository health files required for compliance checks
 
 ## Requirements
 
@@ -19,6 +20,7 @@ TalentLens AI is an offline-first resume intelligence app. It extracts text from
 - A local Ollama runtime for LLM parsing
 - A local model such as `qwen2.5:3b`
 - GitLab Runner registered on your machine with the `local` tag
+- Optional local binaries for full parity with the CI hooks: `gitleaks` and `git-cliff`
 
 ## Setup
 
@@ -68,11 +70,18 @@ The repository defines more than ten local checks through pre-commit and GitLab 
 - isort import sorting
 - Ruff linting
 - mypy type checking
+- Pylint linting
+- Flake8 linting
+- Vulture dead-code analysis
+- Pyupgrade syntax modernization
 - pytest with coverage
 - Bandit static security scan
+- Semgrep static security scan
 - detect-secrets secret scan
+- Gitleaks secret scan configuration
 - pip-audit dependency scan
 - Safety dependency scan
+- Git-Cliff changelog configuration
 - Conventional Commit validation
 
 Run everything locally:
@@ -114,3 +123,7 @@ Allowed types are `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refact
 ## Privacy
 
 TalentLens AI is designed to run without cloud LLM APIs. Resume files, extracted text, model responses, SQLite data, and generated reports stay local unless you explicitly move or publish them.
+
+## Compliance Files
+
+The repository includes `LICENSE`, `CONTRIBUTING.md`, `USER_MANUAL.md`, `AGENTS.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.editorconfig`, `.env.example`, `Dockerfile`, `.dockerignore`, `.gitlab-ci.yml`, `.pre-commit-config.yaml`, `cliff.toml`, `.gitleaks.toml`, `.semgrep.yml`, and Spec-Kit files under `.specify/` and `specs/`.

@@ -1,0 +1,12 @@
+rules:
+  - id: python-no-eval
+    languages: [python]
+    severity: ERROR
+    message: Avoid eval in application code.
+    pattern: eval(...)
+  - id: python-no-exec
+    languages: [python]
+    severity: ERROR
+    message: Avoid exec in application code.
+    pattern: exec(...)
+

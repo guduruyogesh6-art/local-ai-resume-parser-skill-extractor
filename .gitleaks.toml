@@ -1,0 +1,15 @@
+title = "TalentLens AI Gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Allow documentation examples"
+paths = [
+  '''README\.md''',
+  '''CONTRIBUTING\.md''',
+  '''USER_MANUAL\.md''',
+  '''AGENTS\.md''',
+  '''\.env\.example'''
+]
+

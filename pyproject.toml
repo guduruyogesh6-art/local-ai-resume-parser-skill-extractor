@@ -8,13 +8,13 @@ version = "0.1.0"
 description = "Offline AI resume parser, skill extractor, ATS scorer, and job match analyzer."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = { text = "AGPL-3.0-only" }
 authors = [{ name = "TalentLens AI Contributors" }]
 keywords = ["resume-parser", "ats", "streamlit", "offline-ai", "ollama", "skill-extraction"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
-  "License :: OSI Approved :: MIT License",
+  "License :: OSI Approved :: GNU Affero General Public License v3",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
@@ -38,14 +38,19 @@ dev = [
   "bandit[toml]",
   "black",
   "detect-secrets",
+  "flake8",
   "isort",
   "mypy",
   "pip-audit",
   "pre-commit",
+  "pylint",
+  "pyupgrade",
   "pytest",
   "pytest-cov",
   "ruff",
-  "safety"
+  "safety",
+  "semgrep",
+  "vulture"
 ]
 
 [project.urls]
@@ -126,6 +131,26 @@ exclude = [
 [tool.bandit]
 exclude_dirs = ["tests", "venv", ".venv", "__pycache__", "database", "models", "output", "reports", "uploads"]
 skips = ["B101"]
+
+[tool.vulture]
+exclude = ["venv/", ".venv/", "__pycache__/", "database/", "models/", "output/", "reports/", "uploads/"]
+ignore_decorators = ["@app.*"]
+min_confidence = 80
+
+[tool.pylint.main]
+ignore = ["venv", ".venv", "__pycache__", "database", "models", "output", "reports", "uploads"]
+
+[tool.pylint.messages_control]
+disable = [
+  "missing-module-docstring",
+  "missing-function-docstring",
+  "broad-exception-caught",
+  "duplicate-code",
+  "import-error"
+]
+
+[tool.pylint.format]
+max-line-length = 100
 
 [tool.pytest.ini_options]
 minversion = "8.0"

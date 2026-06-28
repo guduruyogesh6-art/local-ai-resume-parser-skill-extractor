@@ -13,4 +13,4 @@ This project follows Conventional Commits for change classification.
 - GitLab CI pipeline configured for a local runner tagged `local`.
 - Contributor documentation and local setup instructions.
 - Initial helper tests for parser normalization utilities.
-
+- AGPLv3 license, user manual, agents guide, security policy, code of conduct, Docker files, editor configuration, environment example, Git-Cliff, Gitleaks, Semgrep, and Spec-Kit compliance files.

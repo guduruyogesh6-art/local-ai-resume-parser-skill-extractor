@@ -37,6 +37,17 @@ repos:
       - id: ruff
         args: ["--fix"]
 
+  - repo: https://github.com/asottile/pyupgrade
+    rev: v3.16.0
+    hooks:
+      - id: pyupgrade
+        args: ["--py311-plus"]
+
+  - repo: https://github.com/pycqa/flake8
+    rev: 7.1.0
+    hooks:
+      - id: flake8
+
   - repo: https://github.com/pre-commit/mirrors-mypy
     rev: v1.10.0
     hooks:
@@ -56,8 +67,26 @@ repos:
       - id: detect-secrets
         args: ["--baseline", ".secrets.baseline"]
 
+  - repo: https://github.com/semgrep/pre-commit
+    rev: v1.80.0
+    hooks:
+      - id: semgrep
+        args: ["--config", ".semgrep.yml"]
+
   - repo: local
     hooks:
+      - id: pylint
+        name: pylint
+        entry: pylint
+        args: ["api.py", "app.py", "database.py", "llm.py", "parser.py", "resume_parser.py", "text_extractor.py", "modules"]
+        language: system
+        pass_filenames: false
+      - id: vulture
+        name: vulture
+        entry: vulture
+        args: ["."]
+        language: system
+        pass_filenames: false
       - id: pytest
         name: pytest
         entry: pytest
@@ -73,9 +102,18 @@ repos:
         entry: safety check -r requirements.txt
         language: system
         pass_filenames: false
+      - id: gitleaks
+        name: gitleaks
+        entry: gitleaks detect --source . --config .gitleaks.toml --no-git
+        language: system
+        pass_filenames: false
+      - id: git-cliff
+        name: git-cliff changelog
+        entry: git-cliff --config cliff.toml --unreleased --strip header
+        language: system
+        pass_filenames: false
       - id: conventional-commit
         name: conventional commit message
         entry: python scripts/check_commit_message.py
         language: system
         stages: [commit-msg]
-
