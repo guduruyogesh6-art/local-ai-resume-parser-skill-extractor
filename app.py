@@ -1,68 +1,265 @@
 import streamlit as st
 import json
 
-from parser import extract_text
+from modules.scorer import calculate_ats_score
+from modules.matcher import calculate_match
+from text_extractor import extract_text
+from resume_parser import parse_resume
 from llm import parse_resume
-from database import create_table, save_resume
 
-# Create database table
-create_table()
 
 st.set_page_config(
-    page_title="Local AI Resume Parser",
-    page_icon="📄",
+    page_title="TalentLens AI",
+    page_icon="🤖",
     layout="wide"
 )
 
-st.title("📄 Local AI Resume Parser & Skill Extractor")
+st.title("🤖 TalentLens AI")
+st.subheader("Offline AI Resume Intelligence System")
 
-st.write("Upload a PDF or DOCX resume and extract structured information using a local AI model.")
+
+# =========================
+# INPUT SECTION
+# =========================
 
 uploaded_file = st.file_uploader(
-    "Choose Resume",
+    "📂 Upload Resume",
     type=["pdf", "docx"]
 )
 
-if uploaded_file is not None:
+job_description = st.text_area(
+    "🎯 Paste Job Description",
+    height=200,
+    placeholder="Paste the target job description here..."
+)
 
-    st.success("Resume uploaded successfully!")
 
-    if st.button("Parse Resume"):
+# =========================
+# ANALYSIS
+# =========================
 
-        with st.spinner("Extracting text..."):
+if uploaded_file and job_description:
 
-            resume_text = extract_text(uploaded_file)
+    with st.spinner("🧠 AI is analyzing resume..."):
 
-        st.subheader("Extracted Resume Text")
+        text = extract_text(uploaded_file)
 
-        st.text_area(
-            "Resume",
-            resume_text,
-            height=250
+        result = parse_resume(text)
+
+        match_score = calculate_match(text, job_description)
+
+    st.success("✅ Resume Analysis Complete")
+
+
+    # =========================
+    # ERROR HANDLING
+    # =========================
+    if isinstance(result, dict) and "error" in result:
+        st.error(result["error"])
+        st.json(result)
+
+    else:
+
+        profile = result.get("profile") or {}
+        skills = result.get("skills") or {}
+
+        # =========================
+        # ATS SCORE
+        # =========================
+
+        ats_result = calculate_ats_score(text, result, match_score)
+
+        if not isinstance(ats_result, dict):
+            ats_result = {}
+
+        ats_score = ats_result.get("score", 0)
+        explanation = ats_result.get("explanation") or []
+        breakdown = ats_result.get("breakdown") or {}
+        feedback = ats_result.get("feedback") or []
+
+
+        # =========================
+        # SCORE DISPLAY
+        # =========================
+
+        st.header("📊 Resume Intelligence Score")
+
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+            st.metric("ATS Score", f"{ats_score}/100")
+
+        with col2:
+            st.metric("Job Match", f"{match_score}%")
+
+        with col3:
+            if ats_score >= 85:
+                st.success("🔥 ATS Optimized")
+            elif ats_score >= 60:
+                st.warning("⚠ Improve Resume")
+            else:
+                st.error("❌ Low ATS Score")
+
+        # SAFE PROGRESS BAR
+        progress_value = ats_score / 100 if ats_score else 0
+        st.progress(min(max(progress_value, 0), 1))
+
+
+        # =========================
+        # ATS EXPLANATION
+        # =========================
+
+        st.header("🔍 ATS Explanation")
+
+        if explanation:
+            for item in explanation:
+                st.write("✔ " + str(item))
+        else:
+            st.info("No explanation generated.")
+
+
+        # =========================
+        # BREAKDOWN
+        # =========================
+
+        st.header("📈 Score Breakdown")
+
+        if breakdown:
+            for key, value in breakdown.items():
+                st.write(f"**{key}:** {value}")
+        else:
+            st.info("No breakdown available.")
+
+
+        # =========================
+        # FEEDBACK
+        # =========================
+
+        st.header("💡 AI Improvement Suggestions")
+
+        if feedback:
+            for item in feedback:
+                st.warning(item)
+        else:
+            st.success("Resume is ATS optimized 🚀")
+
+
+        # =========================
+        # PROFILE
+        # =========================
+
+        st.header("👤 Candidate Profile")
+
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+            st.metric("Name", profile.get("name", "Not Found"))
+
+        with col2:
+            st.metric("Email", profile.get("email", "Not Found"))
+
+        with col3:
+            st.metric("Career Level", profile.get("career_level", "Unknown"))
+
+
+        # =========================
+        # SKILLS
+        # =========================
+
+        st.header("🧠 Skills Intelligence")
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            st.subheader("Technical Skills")
+
+            if skills.get("technical"):
+                for skill in skills.get("technical"):
+                    st.success(skill)
+            else:
+                st.info("No technical skills found")
+
+
+        with col2:
+            st.subheader("Soft Skills")
+
+            if skills.get("soft"):
+                for skill in skills.get("soft"):
+                    st.info(skill)
+            else:
+                st.info("No soft skills found")
+
+
+        # =========================
+        # SUMMARY
+        # =========================
+
+        st.header("📄 AI Career Summary")
+
+        st.write(result.get("summary") or "No summary generated")
+
+
+        # =========================
+        # EXPERIENCE
+        # =========================
+
+        st.header("💼 Experience")
+
+        if result.get("experience"):
+            for exp in result.get("experience"):
+                st.write(f"""
+### {exp.get('role','')}
+
+🏢 {exp.get('company','')}
+
+⏳ {exp.get('duration','')}
+
+{exp.get('description','')}
+""")
+        else:
+            st.info("No experience found")
+
+
+        # =========================
+        # PROJECTS
+        # =========================
+
+        st.header("🚀 Projects")
+
+        if result.get("projects"):
+            for project in result.get("projects"):
+                st.write(f"""
+### {project.get('name','')}
+
+🛠 Technologies:
+{project.get('technologies','')}
+
+{project.get('description','')}
+""")
+        else:
+            st.info("No projects found")
+
+
+        # =========================
+        # EXPORT
+        # =========================
+
+        st.header("⬇ Export Report")
+
+        final_report = {
+            "resume_analysis": result,
+            "job_match_score": match_score,
+            "ats_report": ats_result
+        }
+
+        json_file = json.dumps(final_report, indent=4)
+
+        st.download_button(
+            "Download JSON Report",
+            json_file,
+            "TalentLens_resume_report.json",
+            "application/json"
         )
 
-        with st.spinner("Running Local AI..."):
-
-            parsed_data = parse_resume(resume_text)
-
-        st.subheader("Structured JSON")
-
-        st.json(parsed_data)
-
-        if "error" not in parsed_data:
-
-            save_resume(parsed_data)
-
-            st.success("Resume saved successfully!")
-
-            json_data = json.dumps(
-                parsed_data,
-                indent=4
-            )
-
-            st.download_button(
-                label="Download JSON",
-                data=json_data,
-                file_name="resume.json",
-                mime="application/json"
-            )
+elif uploaded_file and not job_description:
+    st.info("Please paste a Job Description to calculate matching score.")
