@@ -109,11 +109,11 @@ ignore = ["E501"]
 
 [tool.ruff.lint.per-file-ignores]
 "api.py" = ["B008"]
-"app.py" = ["F811"]
 
 [tool.mypy]
 python_version = "3.11"
 ignore_missing_imports = true
+no_site_packages = true
 check_untyped_defs = false
 warn_unused_ignores = true
 warn_redundant_casts = true

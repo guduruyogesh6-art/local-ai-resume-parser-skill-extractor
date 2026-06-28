@@ -1,8 +1,6 @@
 import json
 import re
 
-import ollama
-
 MODEL = "qwen2.5:3b"
 
 
@@ -46,6 +44,21 @@ def clean_output(text):
         return match.group(0)
 
     return text
+
+
+def chat_with_ollama(prompt):
+    try:
+        import ollama
+    except ModuleNotFoundError as exc:
+        raise RuntimeError(
+            "The 'ollama' Python package is not installed. "
+            "Install dependencies with: python -m pip install -r requirements.txt"
+        ) from exc
+
+    return ollama.chat(
+        model=MODEL,
+        messages=[{"role": "user", "content": prompt}]
+    )
 
 
 # =========================
@@ -101,10 +114,7 @@ Resume:
 """
 
     try:
-        response = ollama.chat(
-            model=MODEL,
-            messages=[{"role": "user", "content": prompt}]
-        )
+        response = chat_with_ollama(prompt)
 
         raw_output = response["message"]["content"].strip()
 

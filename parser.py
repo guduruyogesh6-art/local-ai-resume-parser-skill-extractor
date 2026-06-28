@@ -1,9 +1,6 @@
 import os
 import re
 
-import fitz  # PyMuPDF
-from docx import Document
-
 
 def extract_pdf(file):
     """
@@ -11,6 +8,7 @@ def extract_pdf(file):
     Accepts either a file path or a Streamlit UploadedFile object.
     """
     text = ""
+    fitz = import_fitz()
 
     try:
         if hasattr(file, "read"):  # Streamlit UploadedFile
@@ -35,6 +33,7 @@ def extract_docx(file):
     Accepts either a file path or a Streamlit UploadedFile object.
     """
     text = ""
+    Document = import_document()
 
     try:
         doc = Document(file)
@@ -60,6 +59,30 @@ def clean_text(text):
     text = text.strip()
 
     return text
+
+
+def import_fitz():
+    try:
+        import fitz
+    except ModuleNotFoundError as exc:
+        raise RuntimeError(
+            "The 'fitz' module is provided by PyMuPDF, which is not installed. "
+            "Install dependencies with: python -m pip install -r requirements.txt"
+        ) from exc
+
+    return fitz
+
+
+def import_document():
+    try:
+        from docx import Document
+    except ModuleNotFoundError as exc:
+        raise RuntimeError(
+            "The 'docx' module is provided by python-docx, which is not installed. "
+            "Install dependencies with: python -m pip install -r requirements.txt"
+        ) from exc
+
+    return Document
 
 
 def extract_text(file):

@@ -2,7 +2,6 @@ import json
 
 import streamlit as st
 
-from llm import parse_resume
 from modules.matcher import calculate_match
 from modules.scorer import calculate_ats_score
 from resume_parser import parse_resume
