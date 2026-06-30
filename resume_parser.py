@@ -20,7 +20,7 @@ def clean_json(text: str):
     end = text.rfind("}")
 
     if start != -1 and end != -1 and end > start:
-        return text[start:end + 1]
+        return text[start : end + 1]
 
     return text
 
@@ -30,23 +30,14 @@ def clean_json(text: str):
 # -----------------------------
 def get_fallback():
     return {
-        "profile": {
-            "name": "",
-            "email": "",
-            "phone": "",
-            "location": "",
-            "career_level": ""
-        },
-        "skills": {
-            "technical": [],
-            "soft": []
-        },
+        "profile": {"name": "", "email": "", "phone": "", "location": "", "career_level": ""},
+        "skills": {"technical": [], "soft": []},
         "education": [],
         "experience": [],
         "projects": [],
         "certifications": [],
         "summary": "",
-        "recommended_roles": []
+        "recommended_roles": [],
     }
 
 
@@ -78,10 +69,7 @@ def chat_with_ollama(prompt):
             "Install dependencies with: python -m pip install -r requirements.txt"
         ) from exc
 
-    return ollama.chat(
-        model=MODEL,
-        messages=[{"role": "user", "content": prompt}]
-    )
+    return ollama.chat(model=MODEL, messages=[{"role": "user", "content": prompt}])
 
 
 # -----------------------------
@@ -141,7 +129,7 @@ Resume:
                 "error": "Invalid JSON returned by model",
                 "raw_output": raw_output,
                 "fixed_attempt": cleaned,
-                "data": get_fallback()
+                "data": get_fallback(),
             }
 
         # -----------------------------
@@ -171,9 +159,5 @@ Resume:
 
         return parsed
 
-
     except Exception as e:
-        return {
-            "error": str(e),
-            "data": get_fallback()
-        }
+        return {"error": str(e), "data": get_fallback()}

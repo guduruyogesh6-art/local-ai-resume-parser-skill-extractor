@@ -7,25 +7,23 @@ from parser import extract_text
 app = FastAPI(
     title="TalentLens AI",
     description="Offline AI Resume Intelligence System - ATS + Skill Analyzer",
-    version="1.0.0"
+    version="1.0.0",
 )
 
 
 @app.get("/")
 def home():
-    return {
-        "status": "TalentLens API running"
-    }
+    return {"status": "TalentLens API running"}
 
 
 @app.post(
     "/analyze",
     tags=["Resume Analysis"],
     summary="Analyze Resume",
-    description="Upload a PDF/DOCX resume to get ATS score, skill analysis, and AI feedback."
+    description="Upload a PDF/DOCX resume to get ATS score, skill analysis, and AI feedback.",
 )
 async def analyze(
-    file: UploadFile = File(..., description="Upload your resume file (PDF or DOCX)")
+    file: UploadFile = File(..., description="Upload your resume file (PDF or DOCX)"),
 ):
 
     # Read file
@@ -45,5 +43,5 @@ async def analyze(
         "ats_score": ats["score"],
         "breakdown": ats["breakdown"],
         "feedback": ats["feedback"],
-        "explanation": ats["explanation"]
+        "explanation": ats["explanation"],
     }

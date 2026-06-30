@@ -24,8 +24,10 @@ REQUIRED_PATHS = [
     ".semgrep.yml",
     "cliff.toml",
     ".specify/constitution.md",
+    ".specify/memory/constitution.md",
     ".specify/templates/spec-template.md",
     ".specify/templates/plan-template.md",
+    ".specify/templates/tasks-template.md",
     "specs/resume-intelligence/spec.md",
 ]
 
@@ -44,4 +46,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

@@ -44,19 +44,22 @@ def save_resume(data):
     conn = connect_db()
     cursor = conn.cursor()
 
-    cursor.execute("""
+    cursor.execute(
+        """
     INSERT INTO resumes
     (name, email, phone, skills, education, experience, json_data)
     VALUES (?, ?, ?, ?, ?, ?, ?)
-    """, (
-        data.get("name", ""),
-        data.get("email", ""),
-        data.get("phone", ""),
-        ", ".join(data.get("skills", [])),
-        json.dumps(data.get("education", [])),
-        json.dumps(data.get("experience", [])),
-        json.dumps(data)
-    ))
+    """,
+        (
+            data.get("name", ""),
+            data.get("email", ""),
+            data.get("phone", ""),
+            ", ".join(data.get("skills", [])),
+            json.dumps(data.get("education", [])),
+            json.dumps(data.get("experience", [])),
+            json.dumps(data),
+        ),
+    )
 
     conn.commit()
     conn.close()
@@ -83,10 +86,7 @@ def get_resume_by_id(resume_id):
     conn = connect_db()
     cursor = conn.cursor()
 
-    cursor.execute(
-        "SELECT json_data FROM resumes WHERE id = ?",
-        (resume_id,)
-    )
+    cursor.execute("SELECT json_data FROM resumes WHERE id = ?", (resume_id,))
 
     row = cursor.fetchone()
 

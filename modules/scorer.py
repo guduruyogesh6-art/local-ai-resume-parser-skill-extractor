@@ -8,8 +8,6 @@ def calculate_ats_score(text, data, match_score=0):
 
     resume_text = str(text).lower()
 
-
-
     # =========================
     # Profile Completeness (15)
     # =========================
@@ -18,10 +16,7 @@ def calculate_ats_score(text, data, match_score=0):
 
     profile_fields = ["name", "email", "phone"]
 
-    completed = sum(
-        1 for field in profile_fields
-        if profile.get(field)
-    )
+    completed = sum(1 for field in profile_fields if profile.get(field))
 
     profile_score = completed * 5
 
@@ -32,8 +27,6 @@ def calculate_ats_score(text, data, match_score=0):
         explanation.append("✅ Contact information is complete")
     else:
         feedback.append("Add missing profile details")
-
-
 
     # =========================
     # Skills Analysis (30)
@@ -64,8 +57,6 @@ def calculate_ats_score(text, data, match_score=0):
     else:
         feedback.append("Increase technical skills relevant to your role")
 
-
-
     # =========================
     # Experience (20)
     # =========================
@@ -75,7 +66,6 @@ def calculate_ats_score(text, data, match_score=0):
     exp_score = 0
 
     for exp in experience:
-
         if exp.get("company"):
             exp_score += 4
 
@@ -97,8 +87,6 @@ def calculate_ats_score(text, data, match_score=0):
     else:
         feedback.append("Add internship/work experience")
 
-
-
     # =========================
     # Projects (15)
     # =========================
@@ -108,7 +96,6 @@ def calculate_ats_score(text, data, match_score=0):
     project_score = 0
 
     for project in projects:
-
         if project.get("name"):
             project_score += 3
 
@@ -127,8 +114,6 @@ def calculate_ats_score(text, data, match_score=0):
         explanation.append("✅ Projects contain useful ATS keywords")
     else:
         feedback.append("Add projects with tools, technologies and results")
-
-
 
     # =========================
     # Certifications (10)
@@ -149,22 +134,24 @@ def calculate_ats_score(text, data, match_score=0):
     if cert_score == 0:
         feedback.append("Add certifications to improve credibility")
 
-
-
     # =========================
     # ATS Keywords (5)
     # =========================
 
     keywords = [
-        "python", "java", "sql", "machine learning",
-        "api", "cloud", "docker", "git",
-        "database", "framework"
+        "python",
+        "java",
+        "sql",
+        "machine learning",
+        "api",
+        "cloud",
+        "docker",
+        "git",
+        "database",
+        "framework",
     ]
 
-    matched_keywords = [
-        k for k in keywords
-        if k in resume_text
-    ]
+    matched_keywords = [k for k in keywords if k in resume_text]
 
     keyword_score = min(len(matched_keywords), 5)
 
@@ -172,13 +159,9 @@ def calculate_ats_score(text, data, match_score=0):
     breakdown["Keywords"] = keyword_score
 
     if matched_keywords:
-        explanation.append(
-            f"✅ ATS keywords found: {', '.join(matched_keywords)}"
-        )
+        explanation.append(f"✅ ATS keywords found: {', '.join(matched_keywords)}")
     else:
         feedback.append("Add more job-related keywords")
-
-
 
     # =========================
     # Resume Structure (5)
@@ -186,10 +169,7 @@ def calculate_ats_score(text, data, match_score=0):
 
     sections = ["skills", "experience", "education", "projects", "summary"]
 
-    found_sections = sum(
-        1 for s in sections
-        if s in resume_text
-    )
+    found_sections = sum(1 for s in sections if s in resume_text)
 
     structure_score = found_sections
 
@@ -199,22 +179,21 @@ def calculate_ats_score(text, data, match_score=0):
     if structure_score < 4:
         feedback.append("Use standard resume sections")
 
-
-
     # =========================
     # Action Words (Bonus 5)
     # =========================
 
     action_words = [
-        "developed", "created", "built",
-        "implemented", "designed",
-        "managed", "optimized"
+        "developed",
+        "created",
+        "built",
+        "implemented",
+        "designed",
+        "managed",
+        "optimized",
     ]
 
-    actions_found = sum(
-        1 for word in action_words
-        if word in resume_text
-    )
+    actions_found = sum(1 for word in action_words if word in resume_text)
 
     if actions_found >= 3:
         action_score = 5
@@ -225,8 +204,6 @@ def calculate_ats_score(text, data, match_score=0):
 
     score += action_score
     breakdown["Action Verbs"] = action_score
-
-
 
     # =========================
     # JOB MATCH INTEGRATION (NEW ⭐)
@@ -248,8 +225,6 @@ def calculate_ats_score(text, data, match_score=0):
     else:
         feedback.append("Resume does not match job requirements well")
 
-
-
     # =========================
     # FINAL RESULT
     # =========================
@@ -258,5 +233,5 @@ def calculate_ats_score(text, data, match_score=0):
         "score": min(round(score), 100),
         "breakdown": breakdown,
         "explanation": explanation,
-        "feedback": feedback
+        "feedback": feedback,
     }

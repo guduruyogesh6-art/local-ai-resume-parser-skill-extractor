@@ -106,11 +106,9 @@ def extract_text(file):
 # Testing
 # ----------------------------
 if __name__ == "__main__":
-
     path = input("Enter resume path: ")
 
     if os.path.exists(path):
-
         text = extract_text(path)
 
         print("\n--------- Extracted Text ---------\n")

@@ -7,11 +7,7 @@ from modules.scorer import calculate_ats_score
 from resume_parser import parse_resume
 from text_extractor import extract_text
 
-st.set_page_config(
-    page_title="TalentLens AI",
-    page_icon="🤖",
-    layout="wide"
-)
+st.set_page_config(page_title="TalentLens AI", page_icon="🤖", layout="wide")
 
 st.title("🤖 TalentLens AI")
 st.subheader("Offline AI Resume Intelligence System")
@@ -21,15 +17,10 @@ st.subheader("Offline AI Resume Intelligence System")
 # INPUT SECTION
 # =========================
 
-uploaded_file = st.file_uploader(
-    "📂 Upload Resume",
-    type=["pdf", "docx"]
-)
+uploaded_file = st.file_uploader("📂 Upload Resume", type=["pdf", "docx"])
 
 job_description = st.text_area(
-    "🎯 Paste Job Description",
-    height=200,
-    placeholder="Paste the target job description here..."
+    "🎯 Paste Job Description", height=200, placeholder="Paste the target job description here..."
 )
 
 
@@ -38,9 +29,7 @@ job_description = st.text_area(
 # =========================
 
 if uploaded_file and job_description:
-
     with st.spinner("🧠 AI is analyzing resume..."):
-
         text = extract_text(uploaded_file)
 
         result = parse_resume(text)
@@ -48,7 +37,6 @@ if uploaded_file and job_description:
         match_score = calculate_match(text, job_description)
 
     st.success("✅ Resume Analysis Complete")
-
 
     # =========================
     # ERROR HANDLING
@@ -58,7 +46,6 @@ if uploaded_file and job_description:
         st.json(result)
 
     else:
-
         profile = result.get("profile") or {}
         skills = result.get("skills") or {}
 
@@ -75,7 +62,6 @@ if uploaded_file and job_description:
         explanation = ats_result.get("explanation") or []
         breakdown = ats_result.get("breakdown") or {}
         feedback = ats_result.get("feedback") or []
-
 
         # =========================
         # SCORE DISPLAY
@@ -103,7 +89,6 @@ if uploaded_file and job_description:
         progress_value = ats_score / 100 if ats_score else 0
         st.progress(min(max(progress_value, 0), 1))
 
-
         # =========================
         # ATS EXPLANATION
         # =========================
@@ -115,7 +100,6 @@ if uploaded_file and job_description:
                 st.write("✔ " + str(item))
         else:
             st.info("No explanation generated.")
-
 
         # =========================
         # BREAKDOWN
@@ -129,7 +113,6 @@ if uploaded_file and job_description:
         else:
             st.info("No breakdown available.")
 
-
         # =========================
         # FEEDBACK
         # =========================
@@ -141,7 +124,6 @@ if uploaded_file and job_description:
                 st.warning(item)
         else:
             st.success("Resume is ATS optimized 🚀")
-
 
         # =========================
         # PROFILE
@@ -159,7 +141,6 @@ if uploaded_file and job_description:
 
         with col3:
             st.metric("Career Level", profile.get("career_level", "Unknown"))
-
 
         # =========================
         # SKILLS
@@ -179,7 +160,6 @@ if uploaded_file and job_description:
             else:
                 st.info("No technical skills found")
 
-
         with col2:
             st.subheader("Soft Skills")
 
@@ -190,7 +170,6 @@ if uploaded_file and job_description:
             else:
                 st.info("No soft skills found")
 
-
         # =========================
         # SUMMARY
         # =========================
@@ -198,7 +177,6 @@ if uploaded_file and job_description:
         st.header("📄 AI Career Summary")
 
         st.write(result.get("summary") or "No summary generated")
-
 
         # =========================
         # EXPERIENCE
@@ -209,17 +187,16 @@ if uploaded_file and job_description:
         if result.get("experience"):
             for exp in result.get("experience"):
                 st.write(f"""
-### {exp.get('role','')}
+### {exp.get("role", "")}
 
-🏢 {exp.get('company','')}
+🏢 {exp.get("company", "")}
 
-⏳ {exp.get('duration','')}
+⏳ {exp.get("duration", "")}
 
-{exp.get('description','')}
+{exp.get("description", "")}
 """)
         else:
             st.info("No experience found")
-
 
         # =========================
         # PROJECTS
@@ -230,16 +207,15 @@ if uploaded_file and job_description:
         if result.get("projects"):
             for project in result.get("projects"):
                 st.write(f"""
-### {project.get('name','')}
+### {project.get("name", "")}
 
 🛠 Technologies:
-{project.get('technologies','')}
+{project.get("technologies", "")}
 
-{project.get('description','')}
+{project.get("description", "")}
 """)
         else:
             st.info("No projects found")
-
 
         # =========================
         # EXPORT
@@ -250,16 +226,13 @@ if uploaded_file and job_description:
         final_report = {
             "resume_analysis": result,
             "job_match_score": match_score,
-            "ats_report": ats_result
+            "ats_report": ats_result,
         }
 
         json_file = json.dumps(final_report, indent=4)
 
         st.download_button(
-            "Download JSON Report",
-            json_file,
-            "TalentLens_resume_report.json",
-            "application/json"
+            "Download JSON Report", json_file, "TalentLens_resume_report.json", "application/json"
         )
 
 elif uploaded_file and not job_description:

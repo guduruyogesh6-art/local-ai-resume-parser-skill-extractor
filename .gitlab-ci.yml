@@ -1,8 +1,11 @@
 stages:
   - validate
-  - quality
+  - format
+  - lint
+  - type_check
   - security
   - test
+  - coverage
 
 default:
   image: python:3.12-slim
@@ -41,18 +44,19 @@ compliance_files:
     - python scripts/check_compliance_files.py
 
 pre_commit:
-  stage: quality
+  stage: lint
   script:
     - pre-commit run --all-files --show-diff-on-failure
 
 format:
-  stage: quality
+  stage: format
   script:
+    - ruff format --check .
     - black --check .
     - isort --check-only .
 
 lint:
-  stage: quality
+  stage: lint
   script:
     - ruff check .
     - flake8 .
@@ -61,7 +65,7 @@ lint:
     - pyupgrade --py311-plus api.py app.py database.py llm.py parser.py resume_parser.py text_extractor.py modules/*.py tests/*.py
 
 type_check:
-  stage: quality
+  stage: type_check
   script:
     - mypy .
 
@@ -69,6 +73,17 @@ tests:
   stage: test
   script:
     - pytest
+
+coverage:
+  stage: coverage
+  script:
+    - pytest --cov=. --cov-report=term-missing --cov-report=xml
+  coverage: '/TOTAL.*\s+(\d+(?:\.\d+)?)%/'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
 
 bandit:
   stage: security

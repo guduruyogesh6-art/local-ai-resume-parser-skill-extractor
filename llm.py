@@ -9,23 +9,14 @@ MODEL = "qwen2.5:3b"
 # =========================
 def fallback_data():
     return {
-        "profile": {
-            "name": "",
-            "email": "",
-            "phone": "",
-            "location": "",
-            "career_level": ""
-        },
-        "skills": {
-            "technical": [],
-            "soft": []
-        },
+        "profile": {"name": "", "email": "", "phone": "", "location": "", "career_level": ""},
+        "skills": {"technical": [], "soft": []},
         "education": [],
         "experience": [],
         "projects": [],
         "certifications": [],
         "summary": "",
-        "recommended_roles": []
+        "recommended_roles": [],
     }
 
 
@@ -55,10 +46,7 @@ def chat_with_ollama(prompt):
             "Install dependencies with: python -m pip install -r requirements.txt"
         ) from exc
 
-    return ollama.chat(
-        model=MODEL,
-        messages=[{"role": "user", "content": prompt}]
-    )
+    return ollama.chat(model=MODEL, messages=[{"role": "user", "content": prompt}])
 
 
 # =========================
@@ -127,7 +115,7 @@ Resume:
                 "error": "Invalid JSON from model",
                 "raw_output": raw_output,
                 "cleaned_output": cleaned,
-                "data": fallback_data()
+                "data": fallback_data(),
             }
 
         # =========================
@@ -155,19 +143,14 @@ Resume:
 
         return parsed
 
-
     except Exception as e:
-        return {
-            "error": str(e),
-            "data": fallback_data()
-        }
+        return {"error": str(e), "data": fallback_data()}
 
 
 # =========================
 # TEST BLOCK
 # =========================
 if __name__ == "__main__":
-
     sample_resume = """
 
 John Doe
